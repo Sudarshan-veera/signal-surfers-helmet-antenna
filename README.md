@@ -14,7 +14,7 @@ DesignHacks · Hardware track · NSG, Ministry of Home Affairs
 | Sham Sundar S | 2023105554 |
 | Manoj Prasanna R | 2023105553 |
 
-This project is the joint work of all four of us.
+All four of us worked on this project together.
 
 ## Why we built this
 A commando clearing a narrow corridor should not have to worry about a radio antenna catching on a door frame. The whip on a vest radio snags, sits low and is easily blocked by walls and by the wearer. We moved the antenna to the highest practical point, the helmet, and kept it flat.
@@ -52,7 +52,7 @@ Values are for the straight-patch baseline unless stated.
 | Stepped UHF patch, narrow half | 20 mm | Moves the unwanted higher mode to 1.83 GHz |
 | L band in the stepped model | length 37.17 mm, feed 10.79 mm | Retuned to 1.3 GHz (without head) |
 
-The first length estimate for a shorted quarter-wave patch is L = c / (4 f √εr). CST tuning then accounts for curvature, end effects and the feed.
+We started each length from L = c / (4 f √εr), the usual estimate for a shorted quarter-wave patch. We then tuned it in CST to allow for the curved helmet, end effects and the feed.
 
 ### How to read the results
 | Term | Meaning |
@@ -76,7 +76,7 @@ The first length estimate for a shorted quarter-wave patch is L = c / (4 f √ε
 | `CHANNEL[]` | 433.0, 425.8, 418.5, 411.8 MHz | Channel for each tuner state, from openEMS; to be confirmed by measurement |
 
 ## Simulation outputs
-These results are for our straight-patch baseline in CST Studio Suite.
+These results come from our first, straight-patch design, simulated in CST Studio Suite.
 
 ### Return loss (S11)
 | UHF, without head | UHF, with head |
@@ -109,12 +109,12 @@ Open the models in `cst/` with CST Studio Suite. The four-layer head is in `mode
 
     gcc -std=c99 -Wall -Wextra -DHOST_TEST firmware/helmet_controller.c -lm -o ctl_test && ./ctl_test
 
-It runs 11 tests covering switching, jamming response, retuning, faults, head turns and alarms.
+You should see 11 tests pass. They check sector switching, jamming response, retuning, faults, head turns and alarms.
 
 Microcontroller wiring, setup and calibration notes are at the top of [`firmware/helmet_controller.c`](firmware/helmet_controller.c).
 
 ## Where the project stands
-Everything here is simulation and PC-tested code; we have not built or measured hardware yet. Our UHF gain is below the 2.04 to 3.84 dBi of the 433 MHz reference paper. Next come L-band retuning, SAR on all ports, fabrication and testing.
+So far, this is simulation work and code tested on a PC. We have not built or measured any hardware yet. Our UHF gain is below the 2.04 to 3.84 dBi of the 433 MHz reference paper. Next, we plan to retune the L band, check SAR on all ports, and then build and test the antenna.
 
 ## Repository
 `cst/` models · `model/` head STEP file · `firmware/` controller · `docs/` slides and figures

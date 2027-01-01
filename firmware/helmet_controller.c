@@ -17,8 +17,10 @@
  *
  * SETUP
  *   1. Create an STM32CubeIDE project with SPI1, SPI2, I2C1, ADC1 and GPIO.
- *   2. Add this file (without HOST_TEST) and enable the hardware FPU.
- *   3. Write the code that fills Inputs and applies Outputs.
+ *   2. Add this file to the project and #include it in main.c, as it has no header.
+ *      Exclude it from the build so it is not compiled twice. Leave HOST_TEST
+ *      undefined and enable the hardware FPU.
+ *   3. In main.c, read your sensors into Inputs and drive your pins from Outputs.
  *   4. At start: select sector 0, all diodes off, then call ctl_init().
  *   5. Call ctl_step() every 20 ms:
  *        Ctl c;  ctl_init(&c, yaw);
