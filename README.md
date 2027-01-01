@@ -1,21 +1,18 @@
 # Shielded Dual-Band Conformal Helmet Antenna
 
-**With anti-jamming sector switching** · Team Signal Surfers · College of Engineering Guindy, Anna University
-DesignHacks, Hardware track: NSG, Ministry of Home Affairs
+**With anti-jamming sector switching**
+Team Signal Surfers · College of Engineering Guindy, Anna University
+DesignHacks · Hardware track · NSG, Ministry of Home Affairs
 
-## The problem
-Indoors, a vest radio's whip antenna snags on doors, sits low and is blocked by walls and the wearer's body.
+<p align="center"><img src="docs/images/cad.png" width="300" alt="CST model of the helmet antenna on a head"><br><em>My CST model: eight patches on a shielded helmet</em></p>
 
-## Our answer
-Move the antenna to the helmet: four UHF (433 MHz) and four L-band (1.3 GHz) shorted patches over a copper shield, with under 10 mm added height.
+## Why I built this
+A commando clearing a narrow corridor should not have to worry about a radio antenna catching on a door frame. The whip on a vest radio snags, sits low and is easily blocked by walls and by the wearer. I moved the antenna to the highest practical point, the helmet, and kept it flat.
 
-| Need | Response |
-| --- | --- |
-| No snagging | Flat patches replace the whip |
-| Voice and video | Separate UHF and L-band elements |
-| Head exposure | 0.2 mm copper shield under the patches |
-| Jamming or blockage | Switch to another sector (proposed logic) |
-| Power loss | Front UHF antenna stays connected (proposed) |
+## What I designed
+- Four UHF patches (433 MHz) and four L-band patches (1.3 GHz), each band with its own sectors.
+- A 0.2 mm copper shield between the antennas and the head.
+- Control logic that changes sector when a link is blocked or appears jammed, and falls back to the front UHF antenna if power fails (proposed).
 
 ```mermaid
 flowchart LR
@@ -27,30 +24,47 @@ flowchart LR
   M[UHF monitor receiver] --> C
 ```
 
-## Simulation results (straight-patch baseline, CST, with head)
+## Simulation outputs
+These results are for my straight-patch baseline in CST Studio Suite.
 
-| Result | UHF (port 1) | L band (port 8) |
+### Return loss (S11)
+| UHF, without head | UHF, with head |
+| :---: | :---: |
+| ![S11 UHF without head](docs/images/uhf_nohead.png) | ![S11 UHF with head](docs/images/uhf_head.png) |
+| **L band, without head (port 5)** | **L band, with head (port 8)** |
+| ![S11 L band without head](docs/images/l_nohead.png) | ![S11 L band with head](docs/images/l_head.png) |
+
+The UHF patch holds its resonance near 435 MHz with the head in place. The L-band patch shifts to about 1.385 GHz and is only about -3 dB at 1.3 GHz, so retuning it is my next task.
+
+### Radiation pattern and SAR (with head)
+| UHF pattern | L-band pattern | SAR, 433 MHz | SAR, 1.3 GHz |
+| :---: | :---: | :---: | :---: |
+| ![UHF pattern](docs/images/ff_uhf.png) | ![L band pattern](docs/images/ff_l.png) | ![SAR 433 MHz](docs/images/sar_uhf.png) | ![SAR 1.3 GHz](docs/images/sar_l.png) |
+
+| Measure | UHF (port 1) | L band (port 8) |
 | --- | --- | --- |
 | Directivity | 2.81 dBi | 2.96 dBi |
 | Gain, excluding mismatch | 0.3 dBi | 2.6 dBi |
 | Total efficiency | 53% | 43% |
-| Peak 1 g SAR, scaled to 5 W (limit 1.6 W/kg) | 0.56 W/kg | 0.058 W/kg |
+| Peak 1 g SAR at 5 W (limit 1.6 W/kg) | 0.56 W/kg | 0.058 W/kg |
 
-A stepped-width UHF patch (shorted half narrowed from 60 mm to 20 mm) moves the unwanted 1.33 GHz mode to 1.83 GHz without the head.
+### Refining the UHF patch
+The straight patch also resonated near 1.33 GHz. I narrowed its shorted half from 60 mm to 20 mm, which moved that mode to 1.83 GHz (simulated without the head).
 
-## Controller logic
+![S11 of stepped UHF patch](docs/images/stepped_s11.png)
+
+## Try it yourself
+Open the models in `cst/` with CST Studio Suite. The four-layer head is in `model/`. To test the controller logic:
 
     gcc -std=c99 -Wall -Wextra -DHOST_TEST firmware/helmet_controller.c -lm -o ctl_test && ./ctl_test
 
-11 host tests cover switching, jamming response, retuning, fault detection, head turns and alarms.
+It runs 11 tests covering switching, jamming response, retuning, faults, head turns and alarms.
 
-## Where we stand
-| Done | Next |
-| --- | --- |
-| CST design, SAR for one port per band | Retune L band with head (about -3 dB at 1.3 GHz now) |
-| Controller logic tested on a PC | SAR on all ports, including the stepped patch |
-| Component selection | Fabrication, measurement, hardware and ballistic tests |
+## Where the project stands
+Everything here is simulation and PC-tested code; I have not built or measured hardware yet. My UHF gain is below the 2.04 to 3.84 dBi of the 433 MHz reference paper. Next come L-band retuning, SAR on all ports, fabrication and testing.
 
-Nothing has been fabricated or measured yet. UHF gain is below the 2.04 to 3.84 dBi of our reference paper, which covers 433 MHz only.
+## Repository
+`cst/` models · `model/` head STEP file · `firmware/` controller · `docs/` slides and figures
 
-CST models, the head STEP file, figures and slides are being added.
+## Credits
+Head model based on "Human head" by ADAMA (Sketchfab), CC Attribution, modified.
