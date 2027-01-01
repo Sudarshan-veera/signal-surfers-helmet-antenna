@@ -34,6 +34,47 @@ flowchart LR
   M[UHF monitor receiver] --> C
 ```
 
+## Design parameters
+Values are for the straight-patch baseline unless stated.
+
+| Parameter | Value | What it controls |
+| --- | --- | --- |
+| UHF patch length | 120.59 mm | Resonant frequency: a longer patch resonates lower |
+| UHF patch width | 60 mm | Radiating area, which affects bandwidth and gain |
+| UHF feed position | 17.82 mm | Matching to the 50 Ω cable |
+| L-band patch length | 37.76 mm | Resonant frequency at 1.3 GHz |
+| L-band patch width | 30 mm | Radiating area |
+| L-band feed position | 11.32 mm | Matching to the 50 Ω cable |
+| Spacer height | 8 mm (εr about 1.5) | Distance from patch to shield; more height widens bandwidth but adds bulk |
+| Copper shield | 0.2 mm | Ground plane that reduces radiation into the head |
+| Helmet shell | 10 mm | The existing ballistic structure |
+| Radome | 1.5 mm | Protective outer cover |
+| Stepped UHF patch, narrow half | 20 mm | Moves the unwanted higher mode to 1.83 GHz |
+| L band in the stepped model | length 37.17 mm, feed 10.79 mm | Retuned to 1.3 GHz (without head) |
+
+The first length estimate for a shorted quarter-wave patch is L = c / (4 f √εr). CST tuning then accounts for curvature, end effects and the feed.
+
+### How to read the results
+| Term | Meaning |
+| --- | --- |
+| S11 | Power reflected back at the feed. Below -10 dB means over 90% is accepted |
+| Directivity | How strongly the pattern favours one direction |
+| Gain | Directivity after antenna losses |
+| Total efficiency | Share of input power radiated, including mismatch |
+| SAR (1 g) | Power absorbed by 1 g of tissue; our limit is 1.6 W/kg |
+
+### Controller parameters
+| Name | Value | Purpose |
+| --- | --- | --- |
+| `HYST_DB` | 3 dB | A new sector must be this much stronger, which stops rapid toggling |
+| `DWELL` | 10 steps (0.2 s) | Minimum time between switches |
+| `JAM_PER` | 0.30 | Packet error rate that signals trouble |
+| `JAM_RSSI` | -80 dBm | Errors above this signal level suggest jamming |
+| `PENALTY` | 500 steps (10 s) | How long a jammed sector is avoided |
+| `VSWR_MAX` | 3.0 | Highest acceptable mismatch while transmitting |
+| `VSWR_TICKS` | 5 | Readings in a row before acting on a mismatch |
+| `CHANNEL[]` | 433.0, 425.8, 418.5, 411.8 MHz | Channel for each tuner state, from openEMS; to be confirmed by measurement |
+
 ## Simulation outputs
 These results are for our straight-patch baseline in CST Studio Suite.
 
@@ -69,6 +110,8 @@ Open the models in `cst/` with CST Studio Suite. The four-layer head is in `mode
     gcc -std=c99 -Wall -Wextra -DHOST_TEST firmware/helmet_controller.c -lm -o ctl_test && ./ctl_test
 
 It runs 11 tests covering switching, jamming response, retuning, faults, head turns and alarms.
+
+Microcontroller wiring, setup and calibration notes are at the top of [`firmware/helmet_controller.c`](firmware/helmet_controller.c).
 
 ## Where the project stands
 Everything here is simulation and PC-tested code; we have not built or measured hardware yet. Our UHF gain is below the 2.04 to 3.84 dBi of the 433 MHz reference paper. Next come L-band retuning, SAR on all ports, fabrication and testing.

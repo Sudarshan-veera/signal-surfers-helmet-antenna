@@ -1,7 +1,42 @@
 /* ECCM helmet antenna controller: sector switching, jamming response, self-diagnosis,
  * motion aiding, channel tuning, fail-safe. Portable C99.
  * PC test:  gcc -std=c99 -Wall -Wextra -DHOST_TEST helmet_controller.c -lm && ./a.out
- * On a microcontroller: fill Inputs from your hardware, call ctl_step() every 20 ms.   */
+ *
+ * MICROCONTROLLER (proposed, not yet run on hardware)
+ *   STM32F411 board: Arm Cortex-M4F with FPU, up to 100 MHz, 512 KB flash,
+ *   128 KB RAM, 3.3 V logic.
+ *
+ * SUGGESTED WIRING (change to suit your board; check every part's datasheet)
+ *   CC1101 monitor receiver   SPI1: PA5 SCK, PA6 MISO, PA7 MOSI, PA4 CS
+ *   BMI270 or MPU6050 gyro    I2C1: PB6 SCL, PB7 SDA
+ *   Forward, reflected power  ADC: PA0, PA1 (coupler + AD8307, UHF only)
+ *   PTT sense from radio      PB0, level shifted to 3.3 V
+ *   Sector switch control     PB8, PB9, PB10, PA8, through the switch driver
+ *   8 tuner PIN diodes        74HC595 on SPI2: PB13, PB15, PB12 latch, then drivers
+ *   Never drive PIN diodes or RF switches beyond a pin's current or voltage rating.
+ *
+ * SETUP
+ *   1. Create an STM32CubeIDE project with SPI1, SPI2, I2C1, ADC1 and GPIO.
+ *   2. Add this file (without HOST_TEST) and enable the hardware FPU.
+ *   3. Write the code that fills Inputs and applies Outputs.
+ *   4. At start: select sector 0, all diodes off, then call ctl_init().
+ *   5. Call ctl_step() every 20 ms:
+ *        Ctl c;  ctl_init(&c, yaw);
+ *        for (;;) { read inputs; Outputs o = ctl_step(&c, &in); apply o; wait 20 ms; }
+ *
+ * CALIBRATION (do these on the bench, in order)
+ *   1. Gyro: keep still for 5 s, average the Z rate, subtract it before integrating
+ *      to yaw_deg. Anticlockwise seen from above is positive. Yaw drifts with time.
+ *   2. Power detectors: apply two known levels P1, P2 and read V1, V2.
+ *      slope = (V2 - V1) / (P2 - P1), P = P1 + (V - V1) / slope.
+ *      g = 10^((Prefl - Pfwd) / 20), vswr = (1 + g) / (1 - g). Limit g below 1.
+ *   3. RSSI: feed the same test signal into each sector path and store an offset
+ *      for each, so equal signals give equal rssi[] values.
+ *   4. Tuning: measure each tuner state with a VNA and update CHANNEL[].
+ *   5. Thresholds: adjust JAM_PER, JAM_RSSI, HYST_DB and DWELL in cabled tests.
+ *      per must come from a radio or test link that reports packet errors.
+ *   6. Check fail-safe: remove power and confirm the front UHF path stays connected.
+ */
 #include <math.h>
 #include <string.h>
 
