@@ -4,12 +4,22 @@
 Team Signal Surfers · College of Engineering Guindy, Anna University
 DesignHacks · Hardware track · NSG, Ministry of Home Affairs
 
-<p align="center"><img src="docs/images/cad.png" width="300" alt="CST model of the helmet antenna on a head"><br><em>My CST model: eight patches on a shielded helmet</em></p>
+<p align="center"><img src="docs/images/cad.png" width="300" alt="CST model of the helmet antenna on a head"><br><em>Our CST model: eight patches on a shielded helmet</em></p>
 
-## Why I built this
-A commando clearing a narrow corridor should not have to worry about a radio antenna catching on a door frame. The whip on a vest radio snags, sits low and is easily blocked by walls and by the wearer. I moved the antenna to the highest practical point, the helmet, and kept it flat.
+## Our team
+| Name | Register number |
+| --- | --- |
+| Sudarshan V | 2023105063 |
+| Kishore V | 2023105061 |
+| Sham Sundar S | 2023105554 |
+| Manoj Prasanna R | 2023105553 |
 
-## What I designed
+This project is the joint work of all four of us.
+
+## Why we built this
+A commando clearing a narrow corridor should not have to worry about a radio antenna catching on a door frame. The whip on a vest radio snags, sits low and is easily blocked by walls and by the wearer. We moved the antenna to the highest practical point, the helmet, and kept it flat.
+
+## What we designed
 - Four UHF patches (433 MHz) and four L-band patches (1.3 GHz), each band with its own sectors.
 - A 0.2 mm copper shield between the antennas and the head.
 - Control logic that changes sector when a link is blocked or appears jammed, and falls back to the front UHF antenna if power fails (proposed).
@@ -25,7 +35,7 @@ flowchart LR
 ```
 
 ## Simulation outputs
-These results are for my straight-patch baseline in CST Studio Suite.
+These results are for our straight-patch baseline in CST Studio Suite.
 
 ### Return loss (S11)
 | UHF, without head | UHF, with head |
@@ -34,7 +44,7 @@ These results are for my straight-patch baseline in CST Studio Suite.
 | **L band, without head (port 5)** | **L band, with head (port 8)** |
 | ![S11 L band without head](docs/images/l_nohead.png) | ![S11 L band with head](docs/images/l_head.png) |
 
-The UHF patch holds its resonance near 435 MHz with the head in place. The L-band patch shifts to about 1.385 GHz and is only about -3 dB at 1.3 GHz, so retuning it is my next task.
+The UHF patch holds its resonance near 435 MHz with the head in place. The L-band patch shifts to about 1.385 GHz and is only about -3 dB at 1.3 GHz, so retuning it is our next task.
 
 ### Radiation pattern and SAR (with head)
 | UHF pattern | L-band pattern | SAR, 433 MHz | SAR, 1.3 GHz |
@@ -49,7 +59,7 @@ The UHF patch holds its resonance near 435 MHz with the head in place. The L-ban
 | Peak 1 g SAR at 5 W (limit 1.6 W/kg) | 0.56 W/kg | 0.058 W/kg |
 
 ### Refining the UHF patch
-The straight patch also resonated near 1.33 GHz. I narrowed its shorted half from 60 mm to 20 mm, which moved that mode to 1.83 GHz (simulated without the head).
+The straight patch also resonated near 1.33 GHz. We narrowed its shorted half from 60 mm to 20 mm, which moved that mode to 1.83 GHz (simulated without the head).
 
 ![S11 of stepped UHF patch](docs/images/stepped_s11.png)
 
@@ -61,7 +71,7 @@ Open the models in `cst/` with CST Studio Suite. The four-layer head is in `mode
 It runs 11 tests covering switching, jamming response, retuning, faults, head turns and alarms.
 
 ## Where the project stands
-Everything here is simulation and PC-tested code; I have not built or measured hardware yet. My UHF gain is below the 2.04 to 3.84 dBi of the 433 MHz reference paper. Next come L-band retuning, SAR on all ports, fabrication and testing.
+Everything here is simulation and PC-tested code; we have not built or measured hardware yet. Our UHF gain is below the 2.04 to 3.84 dBi of the 433 MHz reference paper. Next come L-band retuning, SAR on all ports, fabrication and testing.
 
 ## Repository
 `cst/` models · `model/` head STEP file · `firmware/` controller · `docs/` slides and figures
