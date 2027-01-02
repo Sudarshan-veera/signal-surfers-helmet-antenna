@@ -104,14 +104,8 @@ The straight patch also resonated near 1.33 GHz. We narrowed its shorted half fr
 
 ![S11 of stepped UHF patch](docs/images/stepped_s11.png)
 
-## Try it yourself
-Open the models in `cst/` with CST Studio Suite. The four-layer head is in `model/`. To test the controller logic:
-
-    gcc -std=c99 -Wall -Wextra -DHOST_TEST firmware/helmet_controller.c -lm -o ctl_test && ./ctl_test
-
-You should see 11 tests pass. They check sector switching, jamming response, retuning, faults, head turns and alarms.
-
-Microcontroller wiring, setup and calibration notes are at the top of [`firmware/helmet_controller.c`](firmware/helmet_controller.c).
+## Models and firmware
+The CST models are in `cst/`, the four-layer head model is in `model/`, and the controller code with its setup and calibration notes is in [`firmware/helmet_controller.c`](firmware/helmet_controller.c).
 
 ## Where the project stands
 So far, this is simulation work and code tested on a PC. We have not built or measured any hardware yet. Our UHF gain is below the 2.04 to 3.84 dBi of the 433 MHz reference paper. Next, we plan to retune the L band, check SAR on all ports, and then build and test the antenna.
